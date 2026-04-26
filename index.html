@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial-Safe Cesium Story Viewer</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #topBar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(0, 0, 0, 0.72);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      z-index: 10;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    #topBar strong {
+      white-space: nowrap;
+    }
+
+    #openButton {
+      margin-left: auto;
+      background: white;
+      color: black;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    #viewer {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      width: 100%;
+      height: calc(100% - 44px);
+      border: 0;
+      background: white;
+    }
+
+    #fallback {
+      display: none;
+      position: absolute;
+      inset: 44px 0 0 0;
+      color: white;
+      background: #111;
+      padding: 24px;
+      box-sizing: border-box;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="topBar">
+    <strong>Cesium Story</strong>
+    <span>If the embedded view is blocked, use the Open Direct button.</span>
+    <a id="openButton" target="_blank" rel="noopener noreferrer">Open Direct</a>
+  </div>
+
+  <iframe
+    id="viewer"
+    allow="fullscreen; geolocation; accelerometer; gyroscope; xr-spatial-tracking"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+  <div id="fallback">
+    <h2>Cesium did not load here.</h2>
+    <p>This usually means the host platform is blocking third-party embedded content, login checks, cookies, or CAPTCHA. Use the Open Direct button above, or host a screenshot/video walkthrough for Spatial.</p>
+  </div>
+
+  <script>
+    // Replace this ID with any Cesium Story ID you want to show.
+    const CESIUM_STORY_ID = "089f69b6-0646-408b-ab4f-9b7319f37018";
+
+    // Optional: set this to a specific slide ID, or leave it blank.
+    const SLIDE_ID = "409327";
+
+    const baseUrl = `https://ion.cesium.com/stories/viewer/?id=${CESIUM_STORY_ID}`;
+    const storyUrl = SLIDE_ID ? `${baseUrl}#slide-id-${SLIDE_ID}` : baseUrl;
+
+    const iframe = document.getElementById("viewer");
+    const openButton = document.getElementById("openButton");
+    const fallback = document.getElementById("fallback");
+
+    iframe.src = storyUrl;
+    openButton.href = storyUrl;
+
+    // If nothing loads after a few seconds, show a gentle fallback note.
+    setTimeout(() => {
+      try {
+        if (!iframe.contentWindow) {
+          fallback.style.display = "block";
+        }
+      } catch (error) {
+        // Cross-origin access is expected; do not treat it as failure.
+      }
+    }, 6000);
+  </script>
+</body>
+</html>
